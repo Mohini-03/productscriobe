@@ -18,14 +18,7 @@ function validate(body) {
   return errors;
 }
 
-function mockGenerate(notes, tone) {
-  const prefix = {
-    friendly: "You'll love",
-    professional: "Introducing",
-    festive: "Celebrate with",
-  }[tone] || "Discover";
-  return `${prefix} — ${notes.trim()}. A product your customers will remember.`;
-}
+
 
 router.get("/", async (req, res, next) => {
   try {
@@ -79,45 +72,6 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
-router.post("/", async (req, res, next) => {
-  try {
-    const errors = validate(req.body);
-    if (errors.length > 0) {
-      return res.status(400).json({ error: "Validation failed", details: errors });
-    }
-
-    const {
-      productName,
-      category = "",
-      tone = "friendly",
-      price = "",
-      rawNotes,
-      generatedDescription, // present only if the seller used "Generate with Gemini" first
-    } = req.body;
-
-    // No AI generation step used → the description is just the seller's own
-    // notes, verbatim. This is intentionally NOT the old mockGenerate template —
-    // if they didn't ask for AI help, they get exactly what they wrote.
-    const finalDescription =
-      generatedDescription && generatedDescription.trim()
-        ? generatedDescription.trim()
-        : rawNotes.trim();
-
-    const newDesc = await Description.create({
-      seller: req.sellerId,
-      productName: productName.trim(),
-      category: category.trim(),
-      tone,
-      price: price.trim(),
-      rawNotes: rawNotes.trim(),
-      generatedDescription: finalDescription,
-    });
-
-    res.status(201).json({ message: "Description created", data: newDesc });
-  } catch (err) {
-    next(err);
-  }
-});
 
 router.put("/:id", async (req, res, next) => {
   try {

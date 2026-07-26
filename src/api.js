@@ -62,12 +62,6 @@ export const api = {
   createDescription: (body) =>
     request("/descriptions", { method: "POST", body: JSON.stringify(body) }),
 
-  generatePreview: (rawNotes, tone) =>
-    request("/descriptions/generate", {
-      method: "POST",
-      body: JSON.stringify({ rawNotes, tone }),
-    }),
-
   updateDescription: (id, body) =>
     request(`/descriptions/${id}`, {
       method: "PUT",
