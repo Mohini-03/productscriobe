@@ -63,6 +63,7 @@ export default function Dashboard() {
   }
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingId, setEditingId]   = useState(null); // null = creating, otherwise the _id being edited
   const [form, setForm]             = useState({ productName:"", category:"", tone:"friendly", price:"", rawNotes:"" });
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving]         = useState(false);
@@ -92,9 +93,26 @@ export default function Dashboard() {
 
   function closeCreateModal() {
     setCreateOpen(false);
+    setEditingId(null);
     setForm({ productName:"", category:"", tone:"friendly", price:"", rawNotes:"" });
     setFormErrors({});
     setAiDescription("");
+  }
+
+  function handleEdit(desc) {
+    setEditingId(desc._id);
+    setForm({
+      productName: desc.productName || "",
+      category: desc.category || "",
+      tone: desc.tone || "friendly",
+      price: desc.price || "",
+      rawNotes: desc.rawNotes || "",
+    });
+    // Prefill with the existing saved description so it's visible and
+    // editable right away, same box the "Generate with Gemini" preview uses.
+    setAiDescription(desc.generatedDescription || "");
+    setFormErrors({});
+    setCreateOpen(true);
   }
 
   async function handleGenerateWithAI() {
@@ -111,7 +129,7 @@ export default function Dashboard() {
     }
   }
 
-  async function handleCreate(e) {
+  async function handleSubmitForm(e) {
     e.preventDefault();
     const errs = validateForm();
     if (Object.keys(errs).length) { setFormErrors(errs); return; }
@@ -120,12 +138,18 @@ export default function Dashboard() {
       // If the seller generated (and optionally edited) an AI description,
       // save that. Otherwise the description is just their raw notes as
       // typed — descriptions.js on the backend applies that same fallback.
-      await api.createDescription({ ...form, generatedDescription: aiDescription || undefined });
-      showToast("Description created!", "success");
+      const payload = { ...form, generatedDescription: aiDescription || undefined };
+      if (editingId) {
+        await api.updateDescription(editingId, payload);
+        showToast("Description updated!", "success");
+      } else {
+        await api.createDescription(payload);
+        showToast("Description created!", "success");
+      }
       closeCreateModal();
       fetchDescriptions();
     } catch (err) {
-      showToast(err.message || "Failed to create description", "error");
+      showToast(err.message || `Failed to ${editingId ? "update" : "create"} description`, "error");
     } finally {
       setSaving(false);
     }
@@ -213,6 +237,9 @@ export default function Dashboard() {
                       onClick={() => { navigator.clipboard.writeText(d.generatedDescription); showToast("Copied!", "success"); }}>
                       Copy
                     </Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleEdit(d)}>
+                      Edit
+                    </Button>
                     <Button variant="danger" size="sm" loading={deleting === d._id}
                       onClick={() => handleDelete(d._id, d.productName)}>
                       Delete
@@ -225,8 +252,8 @@ export default function Dashboard() {
         </div>
       </main>
 
-      <Modal isOpen={createOpen} onClose={closeCreateModal} title="New product description" size="md">
-        <form onSubmit={handleCreate} className="create-form">
+      <Modal isOpen={createOpen} onClose={closeCreateModal} title={editingId ? "Edit product description" : "New product description"} size="md">
+        <form onSubmit={handleSubmitForm} className="create-form">
           <Input label="Product name" value={form.productName}
             onChange={(e) => setField("productName", e.target.value)}
             error={formErrors.productName} placeholder="e.g. Breezy Red Cotton Kurta" />
@@ -292,7 +319,7 @@ export default function Dashboard() {
 
           <div className="create-form__footer">
             <Button type="button" variant="ghost" onClick={closeCreateModal}>Cancel</Button>
-            <Button type="submit" loading={saving}>Save</Button>
+            <Button type="submit" loading={saving}>{editingId ? "Update" : "Save"}</Button>
           </div>
         </form>
       </Modal>
