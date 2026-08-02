@@ -18,7 +18,35 @@ function validate(body) {
   return errors;
 }
 
+router.post("/", async (req, res, next) => {
+  try {
+    const errors = validate(req.body);
+    if (errors.length > 0) {
+      return res.status(400).json({ error: "Validation failed", details: errors });
+    }
 
+    const { productName, category, tone, price, rawNotes, generatedDescription } = req.body;
+
+    const created = await Description.create({
+      seller: req.sellerId,
+      productName,
+      category,
+      tone,
+      price,
+      rawNotes,
+      // If no AI-generated text was supplied, fall back to the raw notes
+      // verbatim (same rule used on update) so the field is never empty.
+      generatedDescription:
+        generatedDescription !== undefined && generatedDescription.trim() !== ""
+          ? generatedDescription
+          : rawNotes.trim(),
+    });
+
+    res.status(201).json({ message: "Description created", data: created });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get("/", async (req, res, next) => {
   try {
@@ -72,7 +100,6 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
-
 router.put("/:id", async (req, res, next) => {
   try {
     const current = await Description.findOne({ _id: req.params.id, seller: req.sellerId });
@@ -120,16 +147,6 @@ router.delete("/:id", async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
-
-router.post("/generate", (req, res) => {
-  const { rawNotes, tone = "friendly" } = req.body;
-  if (!rawNotes || rawNotes.trim() === "") {
-    return res.status(400).json({ error: "rawNotes is required to generate" });
-  }
-  res.status(200).json({
-    data: { generatedDescription: mockGenerate(rawNotes, tone), tone },
-  });
 });
 
 module.exports = router;
