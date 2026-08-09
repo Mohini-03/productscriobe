@@ -9,14 +9,14 @@ const steps = [
     number: "01",
     title: "Describe your product",
     description:
-      "Jot down a few rough details — material, size, price, what makes it special. No need to write full sentences.",
+      "Enter the product name, key ingredients, weight, and a brief feature list. No need to write full sentences.",
     accent: "sage",
   },
   {
     number: "02",
     title: "Pick a tone",
     description:
-      "Choose friendly, professional, or festive, and ProductScribe shapes your words to match how you talk to customers.",
+      "Choose premium, traditional, or health-focused, and ProductScribe shapes your words to match how you talk to customers.",
     accent: "saffron",
   },
   {

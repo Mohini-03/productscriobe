@@ -8,7 +8,8 @@ const router = express.Router();
 const Seller = require("../models/Seller");
 const Description = require("../models/Description");
 const requireAuth = require("../middleware/auth");
-const { loginLimiter, registerLimiter } = require("../middleware/rateLimiter");
+const { loginLimiter, registerLimiter, forgotPasswordLimiter } = require("../middleware/rateLimiter");
+const { sendPasswordResetEmail } = require("../services/mailer");
 
 const TOKEN_EXPIRY = "7d";
 const SALT_ROUNDS = 12;
@@ -101,6 +102,78 @@ router.get("/me", requireAuth, async (req, res, next) => {
     const seller = await Seller.findById(req.sellerId);
     if (!seller) return res.status(404).json({ error: "Seller not found" });
     res.status(200).json({ seller });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── POST /api/auth/forgot-password ─────────────────────────────────────────
+// Takes an email, and if a local (password-based) account exists for it,
+// generates a one-time reset token, emails a reset link, and stores only the
+// token's hash + an expiry on the seller document (never the raw token — same
+// principle as never storing plaintext passwords).
+//
+// Always returns the same generic message whether or not the account exists,
+// so this endpoint can't be used to check which emails are registered.
+const forgotPasswordValidation = [
+  body("email").trim().isEmail().withMessage("A valid email is required").normalizeEmail(),
+];
+
+router.post("/forgot-password", forgotPasswordLimiter, forgotPasswordValidation, handleValidation, async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    const genericMessage = { message: "If an account exists for that email, a reset link has been sent." };
+
+    const seller = await Seller.findOne({ email });
+    if (!seller || !seller.passwordHash) {
+      // No account, or a Google-only account with no password to reset.
+      return res.status(200).json(genericMessage);
+    }
+
+    const rawToken = crypto.randomBytes(32).toString("hex");
+    seller.resetPasswordToken = crypto.createHash("sha256").update(rawToken).digest("hex");
+    seller.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    await seller.save();
+
+    const frontendOrigin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
+    const resetUrl = `${frontendOrigin}/reset-password/${rawToken}`;
+    await sendPasswordResetEmail(seller.email, resetUrl);
+
+    res.status(200).json(genericMessage);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── POST /api/auth/reset-password/:token ───────────────────────────────────
+// Takes the raw token from the emailed link plus a new password. Hashes the
+// token the same way it was hashed when stored, and looks for a seller whose
+// stored hash matches AND whose expiry hasn't passed.
+const resetPasswordValidation = [
+  body("password")
+    .isLength({ min: 6 }).withMessage("Password must be at least 6 characters")
+    .isLength({ max: 128 }).withMessage("Password is too long"),
+];
+
+router.post("/reset-password/:token", resetPasswordValidation, handleValidation, async (req, res, next) => {
+  try {
+    const hashedToken = crypto.createHash("sha256").update(req.params.token).digest("hex");
+
+    const seller = await Seller.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!seller) {
+      return res.status(400).json({ error: "This reset link is invalid or has expired" });
+    }
+
+    seller.passwordHash = await bcrypt.hash(req.body.password, SALT_ROUNDS);
+    seller.resetPasswordToken = null;
+    seller.resetPasswordExpires = null;
+    await seller.save();
+
+    res.status(200).json({ message: "Password updated — you can log in now" });
   } catch (err) {
     next(err);
   }

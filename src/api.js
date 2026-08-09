@@ -37,6 +37,18 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }),
 
+  forgotPassword: (email) =>
+    request("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  resetPassword: (token, password) =>
+    request(`/auth/reset-password/${token}`, {
+      method: "POST",
+      body: JSON.stringify({ password }),
+    }),
+
   me: () => request("/auth/me"),
 
   deleteAccount: (password) =>
@@ -45,10 +57,10 @@ export const api = {
       body: JSON.stringify(password ? { password } : {}),
     }),
 
-  generateWithGemini: ({ productName, category, price, tone, rawNotes }) =>
+  generateWithGemini: ({ productName, category, price, tone, keyIngredients, weight, features, rawNotes }) =>
     request("/ai/generate-description", {
       method: "POST",
-      body: JSON.stringify({ productName, category, price, tone, rawNotes }),
+      body: JSON.stringify({ productName, category, price, tone, keyIngredients, weight, features, rawNotes }),
     }),
 
   listDescriptions: (tone) =>

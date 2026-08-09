@@ -24,4 +24,12 @@ const aiGenerateLimiter = rateLimit({
   message: { error: "Too many AI generation requests. Please try again in a few minutes." },
 });
 
-module.exports = { loginLimiter, registerLimiter, aiGenerateLimiter };
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many password reset requests. Please try again in a few minutes." },
+});
+
+module.exports = { loginLimiter, registerLimiter, aiGenerateLimiter, forgotPasswordLimiter };

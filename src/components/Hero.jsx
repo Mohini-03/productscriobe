@@ -12,10 +12,10 @@ export default function Hero() {
             Sell it everywhere.
           </h1>
           <p className="hero__subtitle">
-            Type a few rough details about what you're selling and
-            ProductScribe turns them into a polished, SEO-friendly
-            description — ready for your shop, your marketplace listing, or
-            your next social post.
+            Enter the product name, key ingredients, weight, and a brief
+            feature list, and ProductScribe turns them into a polished,
+            SEO-friendly description — ready for your shop, your marketplace
+            listing, or your next social post.
           </p>
           <div className="hero__actions">
             <a href="#start" className="btn btn-primary">
@@ -29,9 +29,10 @@ export default function Hero() {
 
         <div className="hero__demo" aria-hidden="true">
           <div className="demo-card demo-card--raw">
-            <span className="demo-card__label">Your notes</span>
+            <span className="demo-card__label">Your inputs</span>
             <p className="demo-card__text">
-              red cotton kurta, size m, ₹599, soft fabric, good for summer
+              Cold-Pressed Mustard Oil · 1L bottle · 100% mustard seeds, no
+              additives · cold-pressed, unrefined, rich aroma
             </p>
           </div>
 
@@ -52,13 +53,13 @@ export default function Hero() {
             <span className="demo-card__label demo-card__label--accent">
               ProductScribe output
             </span>
-            <h3 className="demo-card__title">Breezy Red Cotton Kurta</h3>
+            <h3 className="demo-card__title">Cold-Pressed Mustard Oil</h3>
             <p className="demo-card__text">
-              Stay cool through summer in this soft, breathable cotton kurta.
-              A relaxed Medium fit and rich red tone make it easy to dress up
-              or down — all for ₹599.
+              Pressed the traditional way from 100% mustard seeds with no
+              additives, this 1L bottle keeps its sharp, rich aroma and
+              unrefined character intact — the way your kitchen remembers it.
             </p>
-            <span className="demo-card__tag">Tone: Friendly &amp; warm</span>
+            <span className="demo-card__tag">Tone: Traditional</span>
           </div>
         </div>
       </div>

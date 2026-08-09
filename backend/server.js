@@ -9,15 +9,21 @@ const aiRouter = require("./routes/ai");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Render (and most PaaS hosts) sit behind a reverse proxy. Without this,
+// express-rate-limit throws on the X-Forwarded-For header it sees in prod.
+app.set("trust proxy", 1);
+
 connectDB();
 
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173" }));
 app.use(express.json());
 
-app.use((req, _res, next) => {
-  console.log(`${req.method} ${req.url}`);
-  next();
-});
+if (process.env.NODE_ENV !== "production") {
+  app.use((req, _res, next) => {
+    console.log(`${req.method} ${req.url}`);
+    next();
+  });
+}
 
 app.get("/", (_req, res) => {
   res.status(200).json({ app: "ProductScribe API", status: "running" });

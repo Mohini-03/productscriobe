@@ -7,7 +7,7 @@ import { api } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import "./Dashboard.css";
 
-const TONES = ["friendly", "professional", "festive"];
+const TONES = ["premium", "traditional", "health-focused"];
 
 export default function Dashboard() {
   const { seller, loading: authLoading, logout } = useAuth();
@@ -64,7 +64,7 @@ export default function Dashboard() {
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editingId, setEditingId]   = useState(null); // null = creating, otherwise the _id being edited
-  const [form, setForm]             = useState({ productName:"", category:"", tone:"friendly", price:"", rawNotes:"" });
+  const [form, setForm]             = useState({ productName:"", category:"", tone:"premium", price:"", keyIngredients:"", weight:"", features:"", rawNotes:"" });
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving]         = useState(false);
 
@@ -76,25 +76,27 @@ export default function Dashboard() {
   function setField(key, value) {
     setForm((f) => ({ ...f, [key]: value }));
     setFormErrors((e) => ({ ...e, [key]: "" }));
-    // productName/rawNotes changing means any existing AI preview no longer
-    // matches what was asked for — clear it rather than let it go stale and
-    // get saved alongside notes it doesn't actually describe.
-    if ((key === "productName" || key === "rawNotes") && aiDescription) {
+    // Any field that feeds the prompt changing means an existing AI preview
+    // no longer matches what was asked for — clear it rather than let it go
+    // stale and get saved alongside details it doesn't actually describe.
+    if (["productName", "keyIngredients", "weight", "features", "rawNotes"].includes(key) && aiDescription) {
       setAiDescription("");
     }
   }
 
   function validateForm() {
     const errs = {};
-    if (!form.productName.trim()) errs.productName = "Product name is required";
-    if (!form.rawNotes.trim())    errs.rawNotes    = "Product notes are required";
+    if (!form.productName.trim())     errs.productName    = "Product name is required";
+    if (!form.keyIngredients.trim())  errs.keyIngredients = "Key ingredients are required";
+    if (!form.weight.trim())          errs.weight         = "Weight / pack size is required";
+    if (!form.features.trim())        errs.features       = "A brief feature list is required";
     return errs;
   }
 
   function closeCreateModal() {
     setCreateOpen(false);
     setEditingId(null);
-    setForm({ productName:"", category:"", tone:"friendly", price:"", rawNotes:"" });
+    setForm({ productName:"", category:"", tone:"premium", price:"", keyIngredients:"", weight:"", features:"", rawNotes:"" });
     setFormErrors({});
     setAiDescription("");
   }
@@ -104,8 +106,11 @@ export default function Dashboard() {
     setForm({
       productName: desc.productName || "",
       category: desc.category || "",
-      tone: desc.tone || "friendly",
+      tone: desc.tone || "premium",
       price: desc.price || "",
+      keyIngredients: desc.keyIngredients || "",
+      weight: desc.weight || "",
+      features: desc.features || "",
       rawNotes: desc.rawNotes || "",
     });
     // Prefill with the existing saved description so it's visible and
@@ -136,8 +141,8 @@ export default function Dashboard() {
     setSaving(true);
     try {
       // If the seller generated (and optionally edited) an AI description,
-      // save that. Otherwise the description is just their raw notes as
-      // typed — descriptions.js on the backend applies that same fallback.
+      // save that. Otherwise the description is built from the structured
+      // fields — descriptions.js on the backend applies that same fallback.
       const payload = { ...form, generatedDescription: aiDescription || undefined };
       if (editingId) {
         await api.updateDescription(editingId, payload);
@@ -231,6 +236,10 @@ export default function Dashboard() {
                     <span className="desc-card__price">{d.price}</span>
                   </div>
                   <h3 className="desc-card__name">{d.productName}</h3>
+                  <div className="desc-card__meta">
+                    {d.weight && <span className="meta-tag">{d.weight}</span>}
+                    {d.keyIngredients && <span className="meta-tag">{d.keyIngredients}</span>}
+                  </div>
                   <p className="desc-card__body">{d.generatedDescription}</p>
                   <div className="desc-card__actions">
                     <Button variant="ghost" size="sm"
@@ -256,12 +265,20 @@ export default function Dashboard() {
         <form onSubmit={handleSubmitForm} className="create-form">
           <Input label="Product name" value={form.productName}
             onChange={(e) => setField("productName", e.target.value)}
-            error={formErrors.productName} placeholder="e.g. Breezy Red Cotton Kurta" />
+            error={formErrors.productName} placeholder="e.g. Cold-Pressed Mustard Oil" />
           <div className="create-form__row">
             <Input label="Category" value={form.category}
-              onChange={(e) => setField("category", e.target.value)} placeholder="e.g. Clothing" />
+              onChange={(e) => setField("category", e.target.value)} placeholder="e.g. Cooking Oils" />
             <Input label="Price" value={form.price}
-              onChange={(e) => setField("price", e.target.value)} placeholder="e.g. ₹599" />
+              onChange={(e) => setField("price", e.target.value)} placeholder="e.g. ₹249" />
+          </div>
+          <div className="create-form__row">
+            <Input label="Key ingredients" value={form.keyIngredients}
+              onChange={(e) => setField("keyIngredients", e.target.value)}
+              error={formErrors.keyIngredients} placeholder="e.g. 100% mustard seeds, no additives" />
+            <Input label="Weight / pack size" value={form.weight}
+              onChange={(e) => setField("weight", e.target.value)}
+              error={formErrors.weight} placeholder="e.g. 1L bottle" />
           </div>
           <div className="create-form__tones">
             <p className="create-form__tone-label">Tone</p>
@@ -273,11 +290,15 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
-          <Input label="Product notes" multiline rows={3} value={form.rawNotes}
+          <Input label="Feature list" multiline rows={2} value={form.features}
+            onChange={(e) => setField("features", e.target.value)}
+            error={formErrors.features}
+            hint="A brief list of features or selling points — no need for full sentences."
+            placeholder="cold-pressed, unrefined, rich aroma, traditional wooden ghani process" />
+          <Input label="Additional notes (optional)" multiline rows={2} value={form.rawNotes}
             onChange={(e) => setField("rawNotes", e.target.value)}
-            error={formErrors.rawNotes}
-            hint="Jot down details — material, size, colour, price. No need for full sentences."
-            placeholder="red cotton kurta, size m, ₹599, soft fabric, good for summer" />
+            hint="Anything else worth mentioning that isn't covered above."
+            placeholder="e.g. best paired with pickles and stir-fries" />
 
           <div className="ai-generate">
             <Button
@@ -291,7 +312,7 @@ export default function Dashboard() {
             </Button>
             {!aiDescription && !aiLoading && (
               <p className="ai-generate__hint">
-                Optional — skip this and your notes above are saved as the description as-is.
+                Optional — skip this and your fields above are saved as the description as-is.
               </p>
             )}
           </div>
@@ -312,7 +333,7 @@ export default function Dashboard() {
                 onChange={(e) => setAiDescription(e.target.value)}
               />
               <button type="button" className="ai-preview__clear" onClick={() => setAiDescription("")}>
-                Discard AI version, use my notes instead
+                Discard AI version, use my fields instead
               </button>
             </div>
           )}

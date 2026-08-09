@@ -46,6 +46,19 @@
   margin-top: 4px;
 }
 
+.auth-form__forgot {
+  align-self: flex-end;
+  margin-top: -8px;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+.auth-form__forgot:hover {
+  color: var(--saffron-deep);
+  text-decoration: underline;
+}
+
 .auth-form__switch {
   margin-top: 22px;
   color: var(--ink-soft);

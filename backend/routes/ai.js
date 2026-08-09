@@ -14,24 +14,33 @@ router.use(requireAuth);
 // hits POST /api/descriptions separately) to persist it.
 router.post("/generate-description", aiGenerateLimiter, async (req, res, next) => {
   try {
-    const { productName, category, price, tone, rawNotes } = req.body;
+    const { productName, category, price, tone, keyIngredients, weight, features, rawNotes } = req.body;
 
     if (!productName || !productName.trim()) {
       return res.status(400).json({ error: "productName is required" });
     }
-    if (!rawNotes || !rawNotes.trim()) {
-      return res.status(400).json({ error: "rawNotes is required" });
+    if (!keyIngredients || !keyIngredients.trim()) {
+      return res.status(400).json({ error: "keyIngredients is required" });
+    }
+    if (!weight || !weight.trim()) {
+      return res.status(400).json({ error: "weight is required" });
+    }
+    if (!features || !features.trim()) {
+      return res.status(400).json({ error: "features is required" });
     }
 
-    const validTones = ["friendly", "professional", "festive"];
-    const safeTone = validTones.includes(tone) ? tone : "friendly";
+    const validTones = ["premium", "traditional", "health-focused"];
+    const safeTone = validTones.includes(tone) ? tone : "premium";
 
     const generatedDescription = await generateDescription({
       productName: productName.trim(),
       category: (category || "").trim(),
       price: (price || "").trim(),
       tone: safeTone,
-      rawNotes: rawNotes.trim(),
+      keyIngredients: keyIngredients.trim(),
+      weight: weight.trim(),
+      features: features.trim(),
+      rawNotes: (rawNotes || "").trim(),
     });
 
     res.status(200).json({ data: { generatedDescription, tone: safeTone } });

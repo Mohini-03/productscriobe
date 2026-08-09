@@ -1,41 +1,45 @@
 # PROMPTS.md
 
-## Prompt Variations Tested (Clothing)
+## Prompt Variations Tested (Food Processing — HimShakti)
 
 ### Variation 1 — Minimal
 
 **Example Input:**
-- Product: Cotton T‑Shirt  
-- Category: Clothing  
-- Price: ₹499  
-- Notes: Soft fabric, casual wear, breathable  
-- Tone: Friendly  
+- Product: Turmeric Powder
+- Category: Spices
+- Price: ₹120
+- Key ingredients: 100% raw turmeric, stone-ground
+- Weight: 200g
+- Features: no additives, high curcumin, sun-dried
+- Tone: Health-focused
 
 **Sample Output (Gemini):**
-"Here's a product description: A soft cotton T‑shirt perfect for casual wear, keeping you comfortable and cool."
+"Here's a product description: Pure stone-ground turmeric powder, 200g, with no additives and high curcumin content."
 
 **Issues Observed:**
-- Inconsistent length (sometimes one line, sometimes long).  
-- Adds preamble (“Here’s a product description”).  
-- Invented details like “made in Italy” when not provided.
+- Inconsistent length (sometimes one line, sometimes long).
+- Adds preamble ("Here's a product description").
+- Invented details like "organic certified" when not provided.
 
 ---
 
 ### Variation 2 — Structured, No Constraints
 
 **Example Input:**
-- Product: Linen Kurta  
-- Category: Clothing  
-- Price: ₹1,200  
-- Notes: Lightweight, festive wear, easy to style  
-- Tone: Festive  
+- Product: Cold-Pressed Mustard Oil
+- Category: Cooking Oils
+- Price: ₹249
+- Key ingredients: 100% mustard seeds, no additives
+- Weight: 1L bottle
+- Features: cold-pressed, unrefined, rich aroma
+- Tone: Traditional
 
 **Sample Output (Gemini):**
-"Celebrate in comfort with this lightweight linen kurta, perfect for festive occasions. Priced at ₹1,200, it’s easy to style and effortlessly elegant."
+"Made from 100% mustard seeds, this cold-pressed oil keeps its unrefined character and rich aroma. Priced at ₹249 for a 1L bottle, it brings back the taste of traditional home cooking."
 
 **Issues Observed:**
-- Better structure, but sometimes outputs bullet points or bold text.  
-- Still invents details like “hand‑embroidered” without notes.  
+- Better structure, but sometimes outputs bullet points or bold text.
+- Still invents details like "wooden ghani-pressed" without notes confirming it.
 
 ---
 
@@ -45,56 +49,63 @@
 
 ## Tone Guide Expansion
 
-- **Friendly** → “Warm, conversational, like a shopkeeper who knows the product well.”  
-- **Professional** → “Clear, precise, and informative, like a catalog entry written for business buyers.”  
-- **Festive** → “Joyful, celebratory, highlighting how the product adds charm to special occasions.”
+- **Premium** → "Upscale and polished — emphasizes purity, quality, and craftsmanship for a customer willing to pay for the best."
+- **Traditional** → "Warm and heritage-driven — evokes home-style preparation and a recipe trusted across generations."
+- **Health-focused** → "Clear and wellness-driven — leads with nutrition and clean ingredients for a health-conscious buyer."
 
 ---
 
-## Clothing Examples
+## HimShakti Product Examples
 
-**Friendly Tone Input:**
-- Product: Cotton Summer Dress  
-- Category: Clothing  
-- Price: ₹899  
-- Notes: Lightweight, floral print, easy to wear  
+**Premium Tone Input:**
+- Product: A2 Desi Cow Ghee
+- Category: Dairy
+- Price: ₹899
+- Key ingredients: A2 cow milk, bilona method
+- Weight: 500ml jar
+- Features: hand-churned, rich aroma, golden grain texture
 
 **Sample Output (Gemini):**
-"This lightweight cotton summer dress with a cheerful floral print is perfect for everyday comfort. Easy to wear and effortlessly stylish, it brings a touch of charm to your wardrobe."
+"Hand-churned using the traditional bilona method from pure A2 cow milk, this ghee carries a rich, golden-grain texture and deep aroma. A 500ml jar of everyday indulgence, made the way it should be."
 
 ---
 
-**Professional Tone Input:**
-- Product: Formal Blazer  
-- Category: Clothing  
-- Price: ₹2,499  
-- Notes: Tailored fit, versatile, durable fabric  
+**Traditional Tone Input:**
+- Product: Stone-Ground Wheat Flour (Atta)
+- Category: Flours
+- Price: ₹180
+- Key ingredients: whole wheat, chakki-ground
+- Weight: 5kg bag
+- Features: no maida mixed, coarse texture, high fiber
 
 **Sample Output (Gemini):**
-"A tailored formal blazer designed with durable fabric for long-lasting wear. Its versatile style makes it suitable for both office meetings and formal events, offering a polished look at ₹2,499."
+"Ground the way your grandmother's kitchen did it — whole wheat, stone-milled into a coarse, fiber-rich atta with no maida mixed in. A 5kg bag for soft, wholesome rotis every day."
 
 ---
 
-**Festive Tone Input:**
-- Product: Silk Saree  
-- Category: Clothing  
-- Price: ₹3,999  
-- Notes: Elegant drape, vibrant colors, perfect for celebrations  
+**Health-Focused Tone Input:**
+- Product: Roasted Makhana (Fox Nuts)
+- Category: Snacks
+- Price: ₹150
+- Key ingredients: fox nuts, rock salt, light oil roast
+- Weight: 100g pack
+- Features: low-calorie, gluten-free, roasted not fried
 
 **Sample Output (Gemini):**
-"Celebrate in style with this elegant silk saree, featuring vibrant colors and a graceful drape. Perfect for weddings and festive gatherings, it adds sophistication and joy to every occasion."
+"Light on oil and roasted, not fried, this 100g pack of makhana is a low-calorie, gluten-free snack seasoned simply with rock salt. A guilt-free bite that still satisfies the crunch."
 
 ---
 
 ## Why Variation 3 Won
-- Clear word-count band avoids too short/too long outputs.  
-- Explicit ban on invented facts prevents liability issues.  
-- “Output ONLY description” rule removes need for backend cleanup.  
-- Tone expansion (`toneGuide`) yields more consistent style.
+- Clear word-count band avoids too short/too long outputs.
+- Explicit ban on invented facts (certifications, origin, health claims) prevents liability issues.
+- "Output ONLY description" rule removes need for backend cleanup.
+- Tone expansion (`toneGuide`) yields more consistent style across premium/traditional/health-focused.
+- Ingredients/weight/features are named explicitly in the prompt rather than folded into one free-text notes field, so the model reliably works all three into the output.
 
 ---
 
 ## System Prompt / Role Used
-- Role framing: *“You write short product descriptions for small and rural businesses selling clothing online.”*  
-- Tone expansion: single-word tone mapped to fuller guidance (friendly, professional, festive).  
-- Guardrails: no markdown, no invented facts, no preamble.
+- Role framing: *"You write short, keyword-rich product descriptions for HimShakti, a food processing business that sells packaged food products on e-commerce marketplaces."*
+- Tone expansion: single-word tone mapped to fuller guidance (premium, traditional, health-focused).
+- Guardrails: no markdown, no invented facts, no preamble, SEO-relevant language without keyword-stuffing.

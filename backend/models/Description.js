@@ -22,18 +22,33 @@ const descriptionSchema = new mongoose.Schema(
     },
     tone: {
       type: String,
-      enum: ["friendly", "professional", "festive"],
-      default: "friendly",
+      enum: ["premium", "traditional", "health-focused"],
+      default: "premium",
     },
     price: {
       type: String,
       trim: true,
       default: "",
     },
+    keyIngredients: {
+      type: String,
+      required: [true, "keyIngredients is required"],
+      trim: true,
+    },
+    weight: {
+      type: String,
+      required: [true, "weight is required"],
+      trim: true,
+    },
+    features: {
+      type: String,
+      required: [true, "features is required"],
+      trim: true,
+    },
     rawNotes: {
       type: String,
-      required: [true, "rawNotes is required"],
       trim: true,
+      default: "",
     },
     generatedDescription: {
       type: String,

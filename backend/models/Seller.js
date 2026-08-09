@@ -38,14 +38,24 @@ const sellerSchema = new mongoose.Schema(
       enum: ["local", "google"],
       default: "local",
     },
+    resetPasswordToken: {
+      type: String,
+      default: null,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true } // adds createdAt / updatedAt automatically
 );
 
-// Never send the password hash back in API responses.
+// Never send the password hash or reset-token internals back in API responses.
 sellerSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.passwordHash;
+  delete obj.resetPasswordToken;
+  delete obj.resetPasswordExpires;
   return obj;
 };
 

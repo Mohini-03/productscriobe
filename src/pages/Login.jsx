@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import GoogleButton from "../components/GoogleButton.jsx";
@@ -10,11 +10,23 @@ import "./Pages.css";
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { toasts, showToast, dismissToast } = useToast();
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  // ResetPassword redirects here with { justResetPassword: true } in router
+  // state — same reason as Signup -> Dashboard: its own page (and toast
+  // container) unmounts the instant it navigates away.
+  useEffect(() => {
+    if (location.state?.justResetPassword) {
+      showToast("Password updated — log in with your new password", "success");
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function setField(key, value) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -71,6 +83,9 @@ export default function Login() {
               placeholder="••••••••"
               autoComplete="current-password"
             />
+            <Link to="/forgot-password" className="auth-form__forgot">
+              Forgot password?
+            </Link>
             <Button type="submit" loading={submitting} className="auth-form__submit">
               Log in
             </Button>
