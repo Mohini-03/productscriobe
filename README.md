@@ -10,13 +10,11 @@ AI-powered product description generator that turns a product's ingredients, wei
 
 ## Screenshots
 
-| Home | Dashboard |
-|---|---|
-| ![Home page](./docs/screenshots/home.png) | ![Dashboard with saved descriptions](./docs/screenshots/dashboard.png) |
+![Home page](./docs/screenshots/home.png)
+![Dashboard with saved descriptions](./docs/screenshots/dashboard.png)
+![New description form with tone selector](./docs/screenshots/new-description.png)
+![Gemini-generated description preview](./docs/screenshots/ai-preview.png)
 
-| New description form | AI-generated preview |
-|---|---|
-| ![New description form with tone selector](./docs/screenshots/new-description.png) | ![Gemini-generated description preview](./docs/screenshots/ai-preview.png) |
 
 ## Features
 
